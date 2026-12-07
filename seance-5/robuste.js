@@ -8,20 +8,61 @@ import { verifier, bilan, pause } from "../outils/verifier.js";
 
 // true pour : TimeoutError, TypeError (réseau), ErreurHttp 429, 502, 503, 504. false sinon (et pour AbortError).
 function estPassagere(erreur) {
-  // À compléter
+  if (erreur?.name === "AbortError") return false;
+  if (erreur?.name === "TimeoutError" || erreur instanceof TypeError) return true;
+  return (
+    erreur instanceof ErreurHttp &&
+    [429, 502, 503, 504].includes(erreur.statut)
+  );
 }
 
 // Réessaie « operation » si l'erreur est passagère, au plus « tentatives » fois,
 // avec un délai de delaiInitial, puis × 2, × 4… (+ un peu de hasard) entre les essais.
 async function avecNouvellesTentatives(operation, { tentatives = 3, delaiInitial = 200, signal } = {}) {
-  // À compléter
+  for (let tentative = 1; tentative <= tentatives; tentative++) {
+    signal?.throwIfAborted();
+    try {
+      return await operation();
+    } catch (erreur) {
+      if (tentative === tentatives || !estPassagere(erreur)) throw erreur;
+      const delai = delaiInitial * 2 ** (tentative - 1);
+      await new Promise((resolve, reject) => {
+        let minuteur;
+        const nettoyer = () => signal?.removeEventListener("abort", annuler);
+        const annuler = () => {
+          clearTimeout(minuteur);
+          nettoyer();
+          reject(signal.reason);
+        };
+        if (signal?.aborted) {
+          reject(signal.reason);
+          return;
+        }
+        minuteur = setTimeout(() => {
+          nettoyer();
+          resolve();
+        }, delai + Math.random() * delai * 0.2);
+        signal?.addEventListener("abort", annuler, { once: true });
+      });
+    }
+  }
 }
 
 // ---------- Étape 2 : la dernière recherche gagne ----------
 
 // Renvoie une fonction rechercher(texte) qui annule la recherche précédente avant d'en lancer une nouvelle.
 function creerRecherche() {
-  // À compléter
+  let controleurPrecedent;
+  return async (texte) => {
+    controleurPrecedent?.abort();
+    const controleur = new AbortController();
+    controleurPrecedent = controleur;
+    const donnees = await obtenirJSON(
+      `${API}/recherche?q=${encodeURIComponent(texte)}`,
+      { signal: controleur.signal },
+    );
+    return donnees.resultats;
+  };
 }
 
 // ---------- Exécution : ne pas modifier ----------

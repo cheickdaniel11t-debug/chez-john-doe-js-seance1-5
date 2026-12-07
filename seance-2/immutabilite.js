@@ -25,39 +25,49 @@ function ajouterAuPanierMauvais(panier, ligne) {
 
 // 3.
 function ajouterAuPanier(panier, ligne) {
-  // À compléter
+  return [...panier, ligne];
 }
 
 // 4.
 function retirerDuPanier(panier, platId) {
-  // À compléter
+  return panier.filter((ligne) => ligne.platId !== platId);
 }
 
 // 5.
 function changerQuantite(panier, platId, quantite) {
-  // À compléter
+  return panier.map((ligne) =>
+    ligne.platId === platId ? { ...ligne, quantite } : ligne,
+  );
 }
 
 // 6. Du plus grand au plus petit
 function trierParQuantite(panier) {
-  // À compléter
+  return [...panier].sort((a, b) => b.quantite - a.quantite);
 }
 
 // ---------- Étape 3 : commandes et carte ----------
 
 // 7.
 function changerStatut(liste, id, statut) {
-  // À compléter
+  return liste.map((commande) =>
+    commande.id === id ? { ...commande, statut } : commande,
+  );
 }
 
 // 8. Prix augmentés de « pourcentage » %, arrondis (Math.round)
 function augmenterLesPrix(liste, pourcentage) {
-  // À compléter
+  return liste.map((plat) => ({
+    ...plat,
+    prix: Math.round(plat.prix * (1 + pourcentage / 100)),
+  }));
 }
 
 // 9. Nouveau quartier dans commande.adresse
 function demenager(commande, quartier) {
-  // À compléter
+  return {
+    ...commande,
+    adresse: { ...commande.adresse, quartier },
+  };
 }
 
 // ---------- Vérifications : ne pas modifier ----------

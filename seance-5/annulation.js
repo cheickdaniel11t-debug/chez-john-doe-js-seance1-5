@@ -9,18 +9,52 @@ import { verifier } from "../outils/verifier.js";
 // Demande /api/lent?ms=<ms> et annule au bout de <annulerApres> ms.
 // Renvoie les données, ou "annulée". Toute autre erreur est relancée.
 async function lireAvecAnnulation(ms, annulerApres) {
-  // À compléter
+  const controleur = new AbortController();
+  const minuteur = setTimeout(() => controleur.abort(), annulerApres);
+  try {
+    return await obtenirJSON(`${API}/lent?ms=${ms}`, {
+      signal: controleur.signal,
+    });
+  } catch (erreur) {
+    if (erreur.name === "AbortError") return "annulée";
+    throw erreur;
+  } finally {
+    clearTimeout(minuteur);
+  }
 }
 
 // ---------- Étape 2 ----------
 // Comme pause(ms), mais annulable par un signal. N'oubliez pas les DEUX nettoyages.
 function pauseAnnulable(ms, { signal } = {}) {
-  // À compléter
+  return new Promise((resolve, reject) => {
+    let minuteur;
+    const nettoyer = () => {
+      clearTimeout(minuteur);
+      signal?.removeEventListener("abort", annuler);
+    };
+    const annuler = () => {
+      nettoyer();
+      reject(signal.reason);
+    };
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    minuteur = setTimeout(() => {
+      nettoyer();
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", annuler, { once: true });
+  });
 }
 
 // Affiche secondes, secondes - 1, … 1, puis « Partez ! », une ligne par seconde.
 async function compteARebours(secondes, { signal } = {}) {
-  // À compléter
+  for (let seconde = secondes; seconde > 0; seconde--) {
+    console.log(seconde);
+    await pauseAnnulable(1000, { signal });
+  }
+  console.log("Partez !");
 }
 
 // ---------- Exécution : ne pas modifier ----------

@@ -9,7 +9,23 @@ import { verifier, bilan } from "../outils/verifier.js";
 // La commande d'abord, puis tous ses plats en même temps.
 // Renvoie { id, client, lignes: [{ nom, quantite, sousTotal }], total }
 async function detailCommande(id) {
-  // À compléter
+  const commande = await obtenirJSON(`${API}/commandes/${id}`);
+  const lignes = await Promise.all(
+    commande.lignes.map(async ({ platId, quantite }) => {
+      const plat = await obtenirJSON(`${API}/plats/${platId}`);
+      return {
+        nom: plat.nom,
+        quantite,
+        sousTotal: plat.prix * quantite,
+      };
+    }),
+  );
+  return {
+    id: commande.id,
+    client: commande.client,
+    lignes,
+    total: lignes.reduce((total, ligne) => total + ligne.sousTotal, 0),
+  };
 }
 
 // ---------- Étape 2 : deux fonctions FAUSSES (ne pas les corriger ici) ----------
@@ -28,16 +44,30 @@ async function prixDesPlatsFaux(ids) {
 
 // 4. Les versions correctes, concurrentes
 async function nomsDesPlats(ids) {
-  // À compléter
+  const plats = await Promise.all(
+    ids.map((id) => obtenirJSON(`${API}/plats/${id}`)),
+  );
+  return plats.map((plat) => plat.nom);
 }
 
 async function prixDesPlats(ids) {
-  // À compléter
+  const plats = await Promise.all(
+    ids.map((id) => obtenirJSON(`${API}/plats/${id}`)),
+  );
+  return plats.map((plat) => plat.prix);
 }
 
 // ---------- Étape 3 : par lots ----------
 async function traiterParLots(elements, taille, fonction) {
-  // À compléter
+  if (!Number.isInteger(taille) || taille < 1) {
+    throw new RangeError("La taille des lots doit être un entier positif");
+  }
+  const resultats = [];
+  for (let debut = 0; debut < elements.length; debut += taille) {
+    const lot = elements.slice(debut, debut + taille);
+    resultats.push(...(await Promise.all(lot.map((element) => fonction(element)))));
+  }
+  return resultats;
 }
 
 // ---------- Exécution : ne pas modifier ----------
