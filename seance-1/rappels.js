@@ -9,51 +9,64 @@ import { verifier, bilan } from "../outils/verifier.js";
 
 // 1. Le tableau des noms des plats (map)
 function nomsDesPlats(liste) {
-  return null;
+  return liste.
+map((plat) => plat.nom);
 }
 
 // 2. Seulement les plats disponibles (filter)
 function platsDisponibles(liste) {
-  return null;
+  return liste.filter((plat) => plat.disponible);
 }
 
 // 3. Le plat qui a cet id, ou undefined (find)
 function trouverPlat(liste, id) {
-  return null;
+  return liste.find((plat) => plat.id === id);
 }
 
 // 4. Les NOMS des boissons (filter puis map)
 function boissons(liste) {
-  return null;
+  return liste
+    .filter((plat) => plat.categorie === "boisson")
+    .map((plat) => plat.nom);
 }
+
 
 // 5. true s'il y a au moins un plat épicé (some)
 function ilYaDesPlatsEpices(liste) {
-  return null;
+  return liste.some((plat) => plat.epice);
 }
 
 // ---------- Étape 2 : calculer avec reduce ----------
 
 // 6. La somme des prix
 function prixTotal(liste) {
-  return null;
+  return liste.reduce((total, plat) => total + plat.prix, 0);
 }
 
 // 7. Un objet qui compte les plats par catégorie : { plat: 6, entree: 2, ... }
 function nombreParCategorie(liste) {
-  return null;
+  return liste.reduce((compteur, plat) => {
+    compteur[plat.categorie] = (compteur[plat.categorie] || 0) + 1;
+    return compteur;
+  }, {});
 }
 
 // ---------- Étape 3 : vos fonctions qui prennent un rappel ----------
 
 // 8. Une COPIE de la liste, triée selon critere (du plus petit au plus grand)
 function trierPar(liste, critere) {
-  return null;
+  return [...liste].sort((a, b) => critere(a) - critere(b));
 }
 
 // 9. Le nombre d'éléments pour lesquels condition renvoie true (avec for…of, sans filter)
 function compterSi(liste, condition) {
-  return null;
+  let count = 0;
+  for (const element of liste) {
+    if (condition(element)) {
+      count++;
+    }
+  }
+  return count;
 }
 
 // ---------- Vérifications : ne pas modifier ----------
